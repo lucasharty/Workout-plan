@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jasmine's Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a coach's clean daily card, plain and encouraging
+   IDEA: a training card you tape to the fridge: today's lift, today's food
+   PICTURE: the day card with a big day number and a progress line to day 112
+   COLOUR and TYPE: off-white ground, white cards, deep teal ink, coral accent; Barlow Condensed + Barlow
+   LAYOUT: one 640px column, sticky top bar, white bottom tab bar */
+:root{color-scheme:light;--bg:#F3F6F6;--card:#FFFFFF;--line:#E0E7E8;--soft:#EBF1F2;--ink:#10201F;--muted:#566868;--pri:#0E4A52;--pri2:#17636D;--acc:#D9543A;--accsoft:#FBEAE5;--good:#1E7F47;--goodsoft:#E5F4EB}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+button:focus-visible{outline:3px solid var(--pri2);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:4px 16px calc(112px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:rgba(243,246,246,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+.hd{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px}
+h1{font:700 28px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;color:var(--pri);margin:0;flex:1}
+.info{width:44px;height:44px;border-radius:999px;display:grid;place-items:center;color:var(--pri)}
+.info span{width:28px;height:28px;border:2px solid var(--pri);border-radius:999px;display:grid;place-items:center;font:700 15px/1 Barlow,sans-serif}
+.sync{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}.sync.ok{color:var(--good)}.sync.bad{color:var(--acc)}
+h2{font:700 20px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;color:var(--pri);margin:28px 0 10px}
+.lbl{font-size:13px;font-weight:600;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.hollow{background:var(--soft);border-radius:14px;padding:14px 16px;margin-bottom:12px;color:var(--muted);font-size:15px}
+.hollow b{color:var(--ink)}
+.tag{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--pri);font-size:13px;font-weight:600;margin:0 6px 6px 0;white-space:nowrap}
+.tag.on{background:var(--pri);color:#fff}.tag.ok{background:var(--goodsoft);color:var(--good)}.tag.hot{background:var(--accsoft);color:var(--acc)}
+.datebar{display:flex;gap:10px;align-items:center;margin:14px 0 4px}
+.arrow{width:48px;height:48px;border-radius:999px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;color:var(--pri);flex:none}
+.arrow svg,.go svg{width:20px;height:20px}
+.arrow:active,.pill:active,.meal:active,.wk:active{transform:scale(.97)}
+.datebox{flex:1;text-align:center}.datebox b{display:block;font:700 24px/1.1 "Barlow Condensed",sans-serif}
+.pill{height:44px;padding:0 18px;border-radius:999px;background:var(--pri);color:#fff;font-weight:600;font-size:15px;transition:transform .12s ease-out}
+.pill.sec{background:var(--card);color:var(--pri);border:1px solid var(--line)}.pill.wide{width:100%;height:56px;font-size:17px}
+.score{display:flex;align-items:flex-end;gap:14px;margin:18px 0 8px}
+.score .num{font:700 64px/.85 "Barlow Condensed",sans-serif;color:var(--pri)}
+.score .of{font-size:14px;color:var(--muted);line-height:1.3;padding-bottom:4px}.score .of b{color:var(--acc)}
+.bar{height:6px;border-radius:999px;background:var(--line);overflow:hidden;margin:0 0 14px}.bar i{display:block;height:100%;background:var(--acc);border-radius:999px}
+.dayttl{font:700 38px/1.02 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:10px 0 6px;text-wrap:balance}
+.effort{font-size:16px;color:var(--muted);margin:2px 0 0}
+.blk{font:700 16px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.ex{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.blk+.ex{border-top:0}
+.chk{width:44px;height:44px;border-radius:999px;border:2px solid #C5D2D3;flex:none;display:grid;place-items:center;color:transparent;transition:background .2s ease-out}
+.chk svg{width:20px;height:20px}.chk.on{background:var(--good);border-color:var(--good);color:#fff}
+.exn{font-weight:600;font-size:17px;line-height:1.3}
+.rx{font-size:16px;color:var(--pri);font-weight:700;margin-top:2px}.rx i{font-style:normal;color:var(--muted);font-weight:500}
+.cue{font-size:14px;color:var(--muted);margin-top:2px}
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;margin-top:10px}
+.set{display:flex;flex-direction:column;gap:2px}.set span{font-size:12px;font-weight:600;color:var(--muted)}
+.set input{width:100%;height:44px;border:1px solid #C5D2D3;border-radius:10px;padding:0 8px;text-align:center;font:700 17px Barlow,sans-serif;color:var(--pri);background:#fff}
+.last{font-size:13px;color:var(--muted);margin-top:6px}.last b{color:var(--ink)}
+.lw{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.lw label{display:flex;align-items:center;gap:6px}
+.lw input,.fld input{border:1px solid #C5D2D3;background:#fff;color:var(--pri);font:700 17px Barlow,sans-serif}
+.lw input{width:92px;height:44px;border-radius:10px;padding:0 10px;text-align:right}
+.lw label span{font-size:14px;font-weight:600;color:var(--muted)}.lw .last{font-size:13px;color:var(--muted)}.lw .last b{color:var(--ink)}
+input:focus{outline:3px solid var(--pri2);outline-offset:1px}
+.meal{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;display:flex;gap:12px;align-items:center;min-height:68px}
+.meal .t{flex:1}.meal .n{font-weight:700;font-size:17px;line-height:1.25}.meal .m{font-size:14px;color:var(--muted)}.go{color:var(--muted);display:grid}
+.tot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.tot div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.tot b{display:block;font:700 24px/1.1 "Barlow Condensed",sans-serif;color:var(--pri)}.tot span{font-size:12px;font-weight:600;color:var(--muted)}
+.wk{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:10px;display:flex;gap:14px;align-items:center;min-height:68px}
+.wk.now{border:2px solid var(--pri)}.wk .d{width:48px;flex:none;text-align:center}.wk .d b{display:block;font:700 28px/1 "Barlow Condensed",sans-serif;color:var(--pri)}
+.wk .d span{font-size:13px;font-weight:600;color:var(--muted)}.wk .x{flex:1}.wk .x b{display:block;font-size:17px}
+.mrow{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:10px 0;border-top:1px solid var(--line);min-height:48px}
+.mrow:first-of-type{border-top:0}.mrow .w{width:96px;flex:none;font-size:13px;font-weight:600;color:var(--muted)}.mrow .n{flex:1;font-weight:600;font-size:15px;line-height:1.3}.mrow .c{font-size:13px;color:var(--muted)}
+.dhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.dhead b{font:700 20px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;color:var(--pri)}
+ul.l,ol.l{margin:6px 0 0;padding-left:20px}ul.l li,ol.l li{margin:6px 0}
+.ph{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.ph:first-child{border-top:0}.ph .dt{font-size:14px;color:var(--muted);width:118px;flex:none}
+p{margin:6px 0}.sm{font-size:15px;color:var(--muted)}
+.big{font:700 48px/.9 "Barlow Condensed",sans-serif;color:var(--pri)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.fld{display:block;margin-bottom:12px}.fld span{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.fld input{width:100%;height:52px;border-radius:12px;padding:0 14px;color:var(--ink)}
+.wrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.wrow:first-child{border-top:0}.wrow .a{flex:1}.wrow .v{font-weight:700;font-size:17px;color:var(--pri)}
+.del{width:44px;height:44px;border-radius:999px;color:var(--muted);display:grid;place-items:center}.del svg{width:18px;height:18px}
+.down{color:var(--good);font-weight:700}.up{color:var(--acc);font-weight:700}
+.seg{display:flex;background:var(--soft);border-radius:999px;padding:4px;gap:4px;margin:14px 0}
+.seg button{flex:1;height:44px;border-radius:999px;font-weight:600;font-size:15px;color:var(--muted)}.seg button.on{background:var(--card);color:var(--pri);box-shadow:0 1px 3px rgba(16,32,31,.12)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.nv{max-width:600px;margin:0 auto;display:flex}
+.nv button{flex:1;height:52px;border-radius:12px;font-weight:600;font-size:13px;color:var(--muted);position:relative;padding:0}
+.nv button.on{color:var(--pri);font-weight:700}
+.nv button.on::after{content:"";position:absolute;left:28%;right:28%;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--acc)}
+.sheet{position:fixed;inset:0;z-index:10;background:rgba(16,32,31,.45);display:none;align-items:flex-end;justify-content:center}.sheet.open{display:flex}
+.pane{background:var(--card);width:100%;max-width:640px;max-height:88vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:20px 20px calc(28px + env(safe-area-inset-bottom))}
+.pane h3{font:700 30px/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:6px 0;color:var(--pri)}
+.pane .tot div{background:var(--soft);border:0}
+.close{float:right;height:44px;padding:0 18px;border-radius:999px;background:var(--soft);color:var(--pri);font-weight:600;font-size:15px}
+.q{margin-top:12px}.q b{display:block;font-size:16px}.q p{font-size:15px;color:var(--muted);margin:2px 0 0}
+.note{font-size:13px;color:var(--muted);text-align:center;margin:18px 0 0}
+.chart{width:100%;height:auto;display:block}
+@media (prefers-reduced-motion:no-preference){.pane{animation:up .24s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.5}}}
+</style>
+</head>
+<body>
+<header><div class="hd"><h1 id="ttl">Today</h1><span id="sync" class="sync" role="status"></span><button class="info" id="helpBtn" aria-label="Help for this screen"><span>i</span></button></div></header>
+<div class="wrap" id="main"></div>
+<nav><div class="nv" id="nav"><button data-t="today" class="on">Today</button><button data-t="week">Week</button><button data-t="meals">Meals</button><button data-t="food">Recipes</button><button data-t="shop">Shop</button><button data-t="weight">Weight</button><button data-t="plan">Plan</button></div></nav>
+<div class="sheet" id="sheet"><div class="pane" id="pane"></div></div>
+<script>
+{
+const START=new Date(2026,11,14),WEEKS=16,DAYS=WEEKS*7,DAY=86400000,GOAL=125,STARTW=140;
+const DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],KEYS=["sun","mon","tue","wed","thu","fri","sat"];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const SVG_L='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',SVG_R='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+/* ---------- training ---------- */
+const WARM=[["Bike or incline walk","1","5 min","","Easy, just get warm"],["Glute bridge","1","12","","Squeeze 2 s at the top"],["Bodyweight squat","1","10","",""],["Band pull-apart","1","15","",""],["World's greatest stretch","1","4/side","",""]];
+const DAYS_T={
+mon:{t:"Lower A",m:[[["Goblet squat","Barbell back squat (or hack squat)","Barbell back squat (or hack squat)"],"Sit between your heels, chest up"],[["DB Romanian deadlift","Barbell Romanian deadlift","Barbell Romanian deadlift"],"Soft knees, push hips back, flat back"]],a:[["Walking lunge (DBs)","Long steps, front knee over the foot","/leg"],["Machine leg curl","Slow on the way down",""],["Hip abduction machine","Pause 1 s out",""]],c:[["Plank","3","30 to 45 s"]]},
+tue:{t:"Upper A",m:[[["DB bench press","DB bench press","DB bench press"],"Elbows about 45 degrees"],[["Seated cable row","Seated cable row","Seated cable row"],"Chest up, pull to your belly"]],a:[["Seated DB shoulder press","Back against the pad",""],["Lat pulldown","Pull to your collarbone",""],["Cable triceps pushdown + DB curl","Back to back, no rest between",""]],c:[["Dead bug","3","8/side"]]},
+thu:{t:"Lower B",m:[[["Hip thrust (DB or barbell)","Barbell hip thrust","Barbell hip thrust"],"Chin tucked, 1 s squeeze at the top"],[["Leg press","Leg press","Leg press"],"Don't lock your knees"]],a:[["Reverse lunge, then Bulgarian split squat from week 5","Front knee over the foot","/leg"],["Leg extension","Pause at the top",""],["Cable glute kickback","Squeeze, don't swing","/leg"]],c:[["Side plank","3","25 s/side"]]},
+fri:{t:"Upper B",m:[[["Incline DB press","Incline DB press","Incline DB press"],"Low incline"],[["Single-arm DB row","Single-arm DB row","Single-arm DB row"],"Pull to your hip"]],a:[["Assisted pull-up machine","Use less assist over time",""],["DB lateral raise","Light, lead with the elbows",""],["Face pull","Pull to your eyes",""]],c:[["Push-up (knees or full)","3","as many as clean"]]}};
+function phase(w){return w<=4?0:w<=10?1:2}
+const PH=[["Foundation","Weeks 1 to 4","Learn the lifts. 3 sets of 10 to 12, leave 2 to 3 reps in the tank."],["Build","Weeks 5 to 10","4 sets of 8 to 10 on the main lifts, heavier. Week 10 is lighter."],["Stronger","Weeks 11 to 16","4 sets of 6 to 8 on the main lifts. Week 16 is lighter."]];
+function getDay(i){
+ const d=new Date(START.getFullYear(),START.getMonth(),START.getDate()+i),w=Math.floor(i/7)+1,dow=d.getDay(),k=KEYS[dow],ph=phase(w),light=w===10||w===16;
+ let t,blocks=[],type;
+ if(DAYS_T[k]){
+  const D=DAYS_T[k],mS=["3","4","4"][ph],mR=["10 to 12","8 to 10","6 to 8"][ph],mRest=["90 s","2 min","2 min"][ph],aS="3",aR=["12","10 to 12","10"][ph];
+  const half=s=>light?String(Math.max(2,Math.ceil(+s/2))):s;
+  blocks=[["Warm-up",WARM],["Main",D.m.map(([n,c])=>[n[ph],half(mS),mR,mRest,c])],["Extra",D.a.map(([n,c,suf])=>[n.replace(", then Bulgarian split squat from week 5",""),half(aS),aR+suf,"60 s",c]).map((x,j)=>k==="thu"&&j===0?[w>=5?"Bulgarian split squat":"Reverse lunge",x[1],x[2],x[3],x[4]]:x)],["Core",D.c.map(([n,s,r])=>[n,s,r,"45 s",""])]];
+  t=D.t;type="lift";
+ }else if(k==="wed"){t="Incline walk";type="cardio";blocks=[["Cardio",[["Incline treadmill walk","1",["30 min","35 min","40 min"][ph],"","Incline 8 to 12, pace you can talk at"]]],["Stretch",[["Hip flexor stretch","2","30 s/side","",""],["Hamstring stretch","2","30 s/side","",""],["Child's pose","2","30 s","",""]]]];}
+ else if(k==="sat"){t="Cardio day";type="cardio";blocks=[["Cardio",ph===0?[["Incline walk or bike","1","30 min","","Steady, a little out of breath"]]:[["Bike intervals: 30 s hard / 90 s easy","1",ph===1?"8 rounds":"10 rounds","","Hard means 8 out of 10"],["Easy walk","1","15 min","",""]]]];}
+ else{t="Off day";type="off";blocks=[["Move",[["Walk","1","30 min","","Hit 8,000 steps"]]],["Meal prep",[["Sunday prep","1","about 75 min","","Steps are on the Shop tab"]]]];}
+ const effort=light?"Lighter week: fewer sets, same weights or a little less. Let your body catch up.":["Pick a weight you could do 2 to 3 more reps with. Form first.","Stop with 1 to 2 reps left. Add weight when you hit the top reps on every set.","Heavier: stop with 1 to 2 reps left on the main lifts."][ph];
+ return{d,w,dow,ph,light,t,type,blocks,effort,meals:mealsFor(w,dow,type==="lift")};
+}
+
+/* ---------- food (no bananas, tomatoes, seafood, peas, mushrooms, peppers) ---------- */
+const R={
+oats:{n:"Overnight protein oats",w:"Breakfast (Mon, Tue, Thu, Fri)",m:[440,44,50,6],y:"Make 4 jars on Sunday. Numbers are per jar.",i:["40 g (1/2 cup) rolled oats","1 scoop vanilla whey","100 g nonfat plain Greek yogurt","1/2 cup skim or almond milk","1/2 tbsp chia seeds","1/2 cup blueberries (frozen is fine)","Cinnamon"],s:["In each jar, stir the oats, whey, chia and cinnamon.","Add the yogurt and milk and stir until there's no dry powder.","Top with blueberries, lid on, fridge.","Eat cold or microwave 90 seconds. Keeps 4 days."]},
+eggs:{n:"Egg scramble + toast",w:"Breakfast (Wed, Sat, Sun)",m:[325,30,24,11],y:"1 serving, 10 minutes.",i:["2 whole eggs","1/2 cup liquid egg whites","1 cup spinach","2 tbsp diced onion","Cooking spray, salt, pepper","1 slice whole wheat bread","1/2 cup berries"],s:["Spray a non-stick pan, medium heat. Cook the onion 3 minutes, add spinach 30 seconds.","Whisk the eggs and whites with salt and pepper, pour in and stir slowly on medium-low until just set.","Toast the bread, berries on the side."]},
+wrapA:{n:"Turkey + provolone wrap + apple",w:"Lunch (Mon, Wed, Fri, Sun)",m:[415,33,47,11],y:"1 serving, 5 minutes.",i:["1 high-fiber or whole wheat tortilla","4 oz deli turkey","1 slice provolone","Lettuce, cucumber slices, mustard","1 apple"],s:["Layer turkey, cheese, lettuce and cucumber on the tortilla. Mustard on top.","Roll tight, cut in half. Apple on the side."]},
+wrapB:{n:"Chicken Caesar wrap + apple",w:"Lunch (Tue, Thu, Sat)",m:[460,42,46,13],y:"Uses chicken cooked Sunday or a rotisserie chicken.",i:["1 high-fiber or whole wheat tortilla","4 oz cooked chicken breast, sliced","Chopped romaine","1 tbsp light Caesar dressing","1 tbsp grated parmesan","1 apple"],s:["Toss the romaine with the dressing and parmesan.","Pile on the tortilla with the chicken, roll tight. Apple on the side."]},
+pre:{n:"Pre-workout snack",w:"60 min before you lift",m:[130,2,31,0],y:"Quick carbs for energy.",i:["2 plain rice cakes","1 tbsp honey"],s:["Drizzle the honey on the rice cakes."]},
+shake:{n:"Protein shake",w:"After lifting (afternoon on other days)",m:[120,24,3,2],y:"Shake and drink.",i:["1 scoop whey","10 oz water + ice"],s:["Shake and drink within an hour after lifting. On non-lift days, have it in the afternoon."]},
+yog:{n:"Greek yogurt + berries",w:"Evening (Wed, Sat, Sun)",m:[120,15,14,0],y:"Rest-day evening snack.",i:["150 g nonfat plain Greek yogurt","1/2 cup berries","Cinnamon"],s:["Top the yogurt with berries and cinnamon."]},
+p1:{n:"Chicken burrito bowls",w:"Dinner prep · weeks 1, 5, 9, 13",m:[495,54,43,10],y:"Makes 6 dinners (Sun to Fri). No peppers, no tomato salsa.",i:["2.25 lb raw chicken breast","2 tbsp taco seasoning","1 cup dry white rice + juice of 1 lime + handful of cilantro","1 can (15 oz) black beans, rinsed","1.5 cups frozen corn","2 onions, sliced","1 tbsp olive oil","3 oz shredded cheddar","Crema: 3/4 cup nonfat Greek yogurt + juice of 1 lime + pinch of salt","Hot sauce (optional)"],s:["Heat oven to 425°F. Rice: rinse, then cook with 1 1/2 cups water and a pinch of salt (boil, cover, lowest heat 15 min, rest 10 min). Stir in lime juice and chopped cilantro.","Chicken: toss with taco seasoning and spray, bake on a sheet pan 18 to 22 min until 165°F. Rest 5 min, dice.","Onions: cook in the olive oil on medium-high 8 to 10 min until soft and browned.","Beans and corn: warm together in a small pot with a pinch of cumin and salt, 5 min.","Crema: stir yogurt, lime and salt together.","Cool 15 min, then fill 6 containers: about 4.5 oz chicken, 1/2 cup rice, 1/4 cup beans, 1/4 cup corn, onions, 1/2 oz cheese. Crema in small cups.","Eat one tonight, fridge 3 (Mon to Wed), freeze 2 (Thu, Fri). Reheat 2 to 3 min."]},
+p2:{n:"Cajun turkey + sweet potato bowls",w:"Dinner prep · weeks 2, 6, 10, 14",m:[415,33,38,13],y:"Makes 6 dinners (Sun to Fri).",i:["2 lb 93/7 ground turkey","1 onion, diced","2 tbsp Cajun seasoning","2 lb sweet potatoes, cubed","1 tbsp olive oil, garlic powder, smoked paprika, salt","2 lb frozen green beans","Sauce: 3/4 cup Greek yogurt + 1 tsp Cajun seasoning"],s:["Heat oven to 425°F. Toss sweet potato cubes (3/4 inch) with oil, garlic powder, paprika and salt. Roast 25 to 30 min, flip halfway.","Brown the turkey with the onion 10 to 12 min until 165°F. Stir in Cajun seasoning and 1/4 cup water, simmer 2 min.","Green beans: microwave covered with 2 tbsp water 6 to 8 min, or steam 5 min. Keep a little snap.","Stir the sauce together.","Cool 15 min, then fill 6 containers: about 2/3 cup turkey, 1 cup sweet potato, 1 cup green beans. Sauce on the side.","Eat one tonight, fridge 3, freeze 2. Reheat 2 to 3 min."]},
+p3:{n:"Beef + broccoli rice bowls",w:"Dinner prep · weeks 3, 7, 11, 15",m:[460,37,56,10],y:"Makes 6 dinners (Sun to Fri).",i:["1.7 lb sirloin or flank, sliced thin","3 lb broccoli florets (frozen is fine)","1 1/3 cups dry jasmine rice","Sauce: 1/2 cup low-sodium soy sauce, 1/4 cup honey, 4 tsp cornstarch, 1/2 cup water, 4 garlic cloves, 1 tbsp grated ginger","1 tbsp sesame oil"],s:["Rice: rinse, cook with 2 cups water (boil, cover, low 15 min, rest 10 min).","Freeze the steak 20 min, then slice 1/4 inch thin against the grain.","Whisk the sauce. Steam or microwave broccoli until bright green and still firm. Drain well.","Sear beef in 2 batches in hot sesame oil, 1 to 2 min a side. Put it all back, stir in the sauce 1 to 2 min until glossy, toss in broccoli.","Cool 15 min, then fill 6 containers: 2/3 cup rice with a sixth of the beef and broccoli.","Eat one tonight, fridge 3, freeze 2. Sprinkle a little water on the rice before reheating."]},
+p4:{n:"Pesto chicken pasta",w:"Dinner prep · weeks 4, 8, 12, 16",m:[460,48,35,15],y:"Makes 6 dinners (Sun to Fri). No tomato sauce.",i:["2 lb raw chicken breast","Salt, pepper, garlic powder, Italian seasoning","9 oz dry protein pasta","6 tbsp basil pesto","3 zucchini, sliced","3 cups spinach","6 tbsp grated parmesan"],s:["Heat oven to 425°F. Season chicken and bake 18 to 22 min to 165°F. Rest, then dice. Roast the zucchini on a second pan at the same time, 15 to 18 min.","Boil pasta 1 min less than the box says. Save 1/2 cup pasta water, then drain.","Toss pasta, chicken, zucchini and spinach with the pesto and a splash of pasta water until the spinach wilts.","Cool 15 min, fill 6 containers, 1 tbsp parmesan on each.","Eat one tonight, fridge 3, freeze 2. Add a splash of water before reheating."]},
+flex:{n:"Flex dinner",w:"Saturday dinner",m:[550,35,50,20],y:"Eat out or anything you want, around 550 calories.",i:["Protein: 1 palm-sized portion (grilled is best)","Carbs: 1 fist","Vegetables: as much as you want","Water or zero-calorie drinks"],s:["Order the protein first and build around it.","Skip fried appetizers and the bread basket.","Back on plan tomorrow."]}
+};
+const PREPS=["p4","p1","p2","p3"];
+const prepFor=w=>PREPS[w%4];
+const dinnerFor=(w,dow)=>dow===6?"flex":prepFor(dow===0?w+1:w);
+function mealsFor(w,dow,lift){
+ const b=[1,2,4,5].includes(dow)?"oats":"eggs",l=[2,4,6].includes(dow)?"wrapB":"wrapA";
+ const m=[["Breakfast",b]];if(lift)m.push(["Before lifting","pre"]);m.push(["Lunch",l]);m.push([lift?"After lifting":"Afternoon","shake"]);m.push(["Dinner",dinnerFor(w,dow)]);if(!lift)m.push(["Evening","yog"]);return m;
+}
+const sumMeals=ms=>ms.reduce((a,[,id])=>{const m=R[id].m;return[a[0]+m[0],a[1]+m[1],a[2]+m[2],a[3]+m[3]]},[0,0,0,0]);
+
+/* ---------- storage: phone + Claude account ---------- */
+const LK={weights:"jas-weights-v1",lifts:"jas-lifts-v1",done:"jas-done-v1"};
+const load=k=>{try{return JSON.parse(localStorage.getItem(LK[k])||"{}")}catch(e){return{}}};
+let S={weights:load("weights"),lifts:load("lifts"),done:load("done")};
+const SY={db:null,base:null,t:{},busy:{},again:{}};
+function status(t,c){const e=$("sync");if(e){e.textContent=t;e.className="sync"+(c?" "+c:"")}}
+function save(k){try{localStorage.setItem(LK[k],JSON.stringify(S[k]))}catch(e){}if(!SY.db)return;clearTimeout(SY.t[k]);status("Saving…");SY.t[k]=setTimeout(()=>flush(k),700)}
+async function flush(k,n){if(!SY.db)return;if(SY.busy[k]){SY.again[k]=true;return}SY.busy[k]=true;
+ try{await SY.db.doc(SY.base+"/"+k).set({data:JSON.parse(JSON.stringify(S[k]))});status("Saved","ok")}
+ catch(e){if(e&&e.code==="unavailable"&&!(n>2))setTimeout(()=>flush(k,(n||0)+1),1500);else status("Not saved","bad")}
+ SY.busy[k]=false;if(SY.again[k]){SY.again[k]=false;flush(k)}}
+async function initSync(){try{
+ if(!window.claude||typeof window.claude.use!=="function"){status("Saved on this phone","ok");return}
+ status("Loading…");const db=await window.claude.use("db"),u=await window.claude.use("user"),id=u?await u.id():null;
+ if(!db||!id){status("This phone only");return}
+ SY.db=db;SY.base="data/users/"+id;
+ for(const k of ["weights","lifts","done"]){const s=await db.doc(SY.base+"/"+k).get();const r=(s.exists&&s.data()&&s.data().data)||{},l=S[k];let m;
+  if(k==="weights")m=Object.assign({},l,r);else{m={};for(const d of new Set([...Object.keys(l),...Object.keys(r)]))m[d]=Object.assign({},l[d]||{},r[d]||{})}
+  S[k]=m;try{localStorage.setItem(LK[k],JSON.stringify(m))}catch(e){}if(JSON.stringify(m)!==JSON.stringify(r))await flush(k)}
+ status("Saved","ok");const a=document.activeElement;if(!a||a.tagName!=="INPUT")render();
+}catch(e){status("This phone only")}}
+
+/* ---------- helpers ---------- */
+const dateAt=i=>new Date(START.getFullYear(),START.getMonth(),START.getDate()+i);
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const parseYmd=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const idxOf=d=>Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-START)/DAY);
+const fmt=d=>DN[d.getDay()]+", "+MN[d.getMonth()]+" "+d.getDate();
+const f1=n=>(Math.round(n*10)/10).toFixed(1);
+const todayIdx=()=>idxOf(new Date());
+let cur=Math.min(Math.max(todayIdx(),0),DAYS-1),tab="today",shopWeek=1,wMsg="";
+{const ti=todayIdx();let w=ti<0?1:Math.floor(ti/7)+1+(dateAt(ti).getDay()===0?1:0);shopWeek=Math.min(Math.max(w,1),WEEKS)}
+const NO_LOAD=/^(plank|push-up|dead bug)/i;
+const filled=x=>Array.isArray(x)?x.some(Boolean):!!x;
+const showSets=x=>Array.isArray(x)?x.map(s=>s||"–").join(" / "):x;
+function lastLift(n,key){let b=null;for(const d of Object.keys(S.lifts))if(d<key&&filled(S.lifts[d][n])&&(!b||d>b))b=d;return b?{d:b,v:showSets(S.lifts[b][n])}:null}
+const typeTag=t=>t==="lift"?'<span class="tag on">Lift</span>':t==="cardio"?'<span class="tag">Cardio</span>':'<span class="tag ok">Off</span>';
+
+/* ---------- views ---------- */
+function vToday(){
+ const x=getDay(cur),key=ymd(x.d),dd=S.done[key]||{},ti=todayIdx(),left=DAYS-cur;
+ let h=`<div class="score"><div class="num">Day ${cur+1}</div><div class="of">of ${DAYS}<br><b>${left} ${left===1?"day":"days"} to go</b></div></div><div class="bar" aria-hidden="true"><i style="width:${Math.round((cur+1)/DAYS*100)}%"></i></div>`;
+ h+=`<div class="datebar"><button class="arrow" id="prev" aria-label="Previous day">${SVG_L}</button><div class="datebox"><b>${fmt(x.d)}</b></div><button class="arrow" id="next" aria-label="Next day">${SVG_R}</button></div>`;
+ if(cur!==Math.min(Math.max(ti,0),DAYS-1))h+='<div style="text-align:center;margin:6px 0"><button class="pill sec" id="goToday">Back to today</button></div>';
+ if(ti<0&&cur===0)h+='<div class="card"><div class="lbl">Starts Monday, Dec 14</div><p>This weekend: shop from the Week 1 list and do the Sunday prep. Weigh in Monday morning.</p></div>';
+ h+=`<div style="margin-top:10px"><span class="tag">Week ${x.w}</span><span class="tag">${PH[x.ph][0]}</span>${x.light?'<span class="tag hot">Lighter week</span>':""}${typeTag(x.type)}</div><div class="dayttl">${esc(x.t)}</div>`;
+ if(x.type==="lift")h+=`<p class="effort">${esc(x.effort)}</p>`;
+ h+=`<div class="hollow" style="margin-top:12px"><b>Steps:</b> 8,000. <b>Water:</b> about 80 oz.</div><h2>Workout</h2>`;
+ x.blocks.forEach(([name,items],bi)=>{h+=`<div class="card"><div class="blk">${esc(name)}</div>`+items.map((it,ii)=>{const k=bi+"-"+ii,on=!!dd[k],log=(name==="Main"||name==="Extra")&&!NO_LOAD.test(it[0]);
+  const rx=(it[1]==="1"?esc(it[2]):esc(it[1])+" × "+esc(it[2]))+(it[3]?` <i>· rest ${esc(it[3])}</i>`:"");
+  let lf="";if(log){const n=Math.max(1,parseInt(it[1])||1),raw=(S.lifts[key]||{})[it[0]],v=Array.isArray(raw)?raw:(raw?[raw]:[]),L=lastLift(it[0],key);
+   lf=`<div class="sets">${Array.from({length:n},(_,j)=>`<label class="set"><span>Set ${j+1}</span><input type="text" inputmode="decimal" maxlength="7" data-lw="${esc(it[0])}" data-set="${j}" data-d="${key}" value="${esc(v[j]||"")}" placeholder="lb" aria-label="${esc(it[0])} set ${j+1} weight in pounds"></label>`).join("")}</div><div class="last">${L?`Last time: <b>${esc(L.v)}</b> lb · ${esc(fmt(parseYmd(L.d)))}`:"First time logging"}</div>`}
+  return`<div class="ex"><button class="chk${on?" on":""}" data-k="${k}" data-d="${key}" aria-label="Mark ${esc(it[0])} done">${CK}</button><div><div class="exn">${esc(it[0])}</div><div class="rx">${rx}</div>${it[4]?`<div class="cue">${esc(it[4])}</div>`:""}${lf}</div></div>`}).join("")+"</div>"});
+ const t=sumMeals(x.meals);
+ h+=`<h2>Food today</h2><div class="tot"><div><b>${t[0].toLocaleString()}</b><span>Calories</span></div><div><b>${t[1]}g</b><span>Protein</span></div><div><b>${t[2]}g</b><span>Carbs</span></div><div><b>${t[3]}g</b><span>Fat</span></div></div>`;
+ h+=x.meals.map(([w,id])=>`<button class="meal" data-r="${id}"><div class="t"><div class="lbl">${esc(w)}</div><div class="n">${esc(R[id].n)}</div><div class="m">${R[id].m[0]} cal · ${R[id].m[1]}g protein</div></div><span class="go">${SVG_R}</span></button>`).join("");
+ return h+'<p class="note">Food numbers are close estimates. Tap a meal for the recipe.</p>';
+}
+function vWeek(){const x=getDay(cur),s=(x.w-1)*7,ti=todayIdx();
+ let h=`<div class="datebar"><button class="arrow" id="pw" aria-label="Previous week">${SVG_L}</button><div class="datebox"><span class="lbl">${PH[x.ph][0]}${x.light?" · lighter week":""}</span><b>Week ${x.w} of ${WEEKS}</b></div><button class="arrow" id="nw" aria-label="Next week">${SVG_R}</button></div><div style="height:10px"></div>`;
+ for(let i=s;i<s+7;i++){const y=getDay(i);h+=`<button class="wk${i===ti?" now":""}" data-i="${i}"><div class="d"><b>${y.d.getDate()}</b><span>${DN[y.dow]}</span></div><div class="x"><b>${esc(y.t)}</b><span class="sm">${esc(R[dinnerFor(y.w,y.dow)].n)}</span></div>${typeTag(y.type)}</button>`}
+ return h}
+function vMeals(){const x=getDay(cur),s=(x.w-1)*7;
+ let h=`<div class="datebar"><button class="arrow" id="pw" aria-label="Previous week">${SVG_L}</button><div class="datebox"><span class="lbl">Dinner prep: ${esc(R[prepFor(x.w)].n)}</span><b>Week ${x.w} meals</b></div><button class="arrow" id="nw" aria-label="Next week">${SVG_R}</button></div><div style="height:10px"></div>`;
+ for(let i=s;i<s+7;i++){const y=getDay(i),t=sumMeals(y.meals);h+=`<div class="card"><div class="dhead"><b>${DN[y.dow]} ${MN[y.d.getMonth()]} ${y.d.getDate()}</b><span class="sm">${t[0].toLocaleString()} cal · ${t[1]}g protein</span></div>`+y.meals.map(([w,id])=>`<button class="mrow" data-r="${id}"><span class="w">${esc(w)}</span><span class="n">${esc(R[id].n)}</span><span class="c">${R[id].m[0]}</span></button>`).join("")+"</div>"}
+ return h}
+function vFood(){return[["Breakfast",["oats","eggs"]],["Lunch",["wrapA","wrapB"]],["Dinner prep (rotates weekly)",["p1","p2","p3","p4","flex"]],["Snacks",["pre","shake","yog"]]].map(([g,ids])=>`<h2>${g}</h2>`+ids.map(id=>`<button class="meal" data-r="${id}"><div class="t"><div class="lbl">${esc(R[id].w)}</div><div class="n">${esc(R[id].n)}</div><div class="m">${R[id].m[0]} cal · ${R[id].m[1]}P · ${R[id].m[2]}C · ${R[id].m[3]}F</div></div><span class="go">${SVG_R}</span></button>`).join("")).join("")}
+const list=a=>`<ul class="l">${a.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`;
+const SHOP_PREP={p1:["Chicken breast: 2.25 lb","White rice: 1 cup dry","1 can black beans","Frozen corn: 1 small bag","2 onions","Shredded cheddar: 3 oz","2 limes + cilantro","Taco seasoning"],p2:["93/7 ground turkey: 2 lb","Sweet potatoes: 2 lb","Frozen green beans: 2 lb","1 onion","Cajun seasoning"],p3:["Sirloin or flank steak: 1.7 lb","Broccoli florets: 3 lb (frozen is fine)","Jasmine rice: 1 1/3 cups dry","Fresh ginger + garlic","Low-sodium soy sauce, honey, cornstarch, sesame oil"],p4:["Chicken breast: 2 lb","Protein pasta: 9 oz","Basil pesto: 1 small jar","3 zucchini","Spinach: 1 bag (also covers breakfast)","Grated parmesan"]};
+const SHOP_WEEK=["Nonfat plain Greek yogurt: one 32 oz tub","Eggs: 1 dozen (lasts 2 weeks)","Deli turkey: 1 lb","Provolone: 4 slices","Chicken breast for Caesar wraps: 1 lb (or 1 rotisserie chicken)","High-fiber tortillas: 1 pack","Romaine: 1 head or bag","2 cucumbers","Apples: 7","Frozen blueberries or mixed berries: 1 big bag","Skim or almond milk: 1 quart","Spinach: 1 small bag","1 onion (for eggs)","Plain rice cakes: 1 pack"];
+const SHOP_CHECK=["Whey protein: a 2 lb tub lasts about 3 weeks","Rolled oats: a canister lasts about a month","Liquid egg whites: 32 oz lasts about 3 weeks","Whole wheat bread: keep it in the freezer","Light Caesar dressing, mustard, honey, chia seeds"];
+const SHOP_PANTRY=["Olive oil, sesame oil, cooking spray","Salt, pepper, garlic powder, cinnamon, smoked paprika, cumin, Italian seasoning","Food containers: 6 for dinners, 4 jars for oats"];
+function vShop(){const w=shopWeek,id=prepFor(w),sun=dateAt((w-1)*7-1);
+ let h=`<div class="datebar"><button class="arrow" id="sp" aria-label="Previous week">${SVG_L}</button><div class="datebox"><span class="lbl">Shop ${esc(fmt(sun))}</span><b>Week ${w} list</b></div><button class="arrow" id="sn" aria-label="Next week">${SVG_R}</button></div>`;
+ h+=`<div class="card" style="margin-top:12px"><div class="lbl">This week's dinner prep</div><button class="mrow" data-r="${id}"><span class="n" style="font-size:18px;font-weight:700">${esc(R[id].n)}</span><span class="go">${SVG_R}</span></button><p class="sm">Covers ${esc(fmt(sun))} through the next Saturday.</p></div>`;
+ h+=`<h2>Dinner prep</h2><div class="card">${list(SHOP_PREP[id])}</div><h2>Every week</h2><div class="card">${list(SHOP_WEEK)}</div><h2>Restock when low</h2><div class="card">${list(SHOP_CHECK)}</div>`;
+ if(w===1)h+=`<h2>Pantry (first trip)</h2><div class="card">${list(SHOP_PANTRY)}</div>`;
+ h+=`<h2>Sunday prep (about 75 min)</h2><div class="card"><ol class="l"><li>Start the dinner prep (tap the recipe above).</li><li>Bake 1 lb of chicken for the Caesar wraps at the same time, or buy a rotisserie chicken.</li><li>Make 4 overnight oat jars.</li><li>Fill 6 dinner containers: eat one tonight, fridge 3, freeze 2 (Thu, Fri).</li><li>Move a frozen container to the fridge the night before.</li></ol></div>`;
+ return h}
+/* weight */
+function weekAvgs(){const g={};for(const k of Object.keys(S.weights)){const i=idxOf(parseYmd(k)),w=i<0?0:Math.floor(i/7)+1;(g[w]=g[w]||[]).push(S.weights[k])}return Object.keys(g).map(Number).sort((a,b)=>a-b).map(w=>({w,avg:g[w].reduce((a,b)=>a+b,0)/g[w].length,n:g[w].length}))}
+function chart(keys){if(keys.length<2)return'<div class="hollow">Log at least 2 days and your trend line shows up here.</div>';
+ const CW=340,H=170,pl=34,pr=10,pt=12,pb=22,vals=keys.map(k=>S.weights[k]),i0=idxOf(parseYmd(keys[0])),i1=idxOf(parseYmd(keys[keys.length-1]));
+ const lo=Math.min(...vals,GOAL)-1,hi=Math.max(...vals)+1,span=Math.max(i1-i0,1),X=i=>pl+(i-i0)/span*(CW-pl-pr),Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb),gy=Y(GOAL);
+ return`<svg class="chart" viewBox="0 0 ${CW} ${H}" role="img" aria-label="Weight trend"><line x1="${pl}" x2="${CW-pr}" y1="${gy}" y2="${gy}" stroke="#D9543A" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${CW-pr}" y="${gy-5}" text-anchor="end" font-size="11" fill="#D9543A">Goal ${GOAL}</text><text x="2" y="${pt+8}" font-size="11" fill="#566868">${Math.round(hi)}</text><text x="2" y="${H-pb}" font-size="11" fill="#566868">${Math.round(lo)}</text><polyline points="${keys.map(k=>X(idxOf(parseYmd(k))).toFixed(1)+","+Y(S.weights[k]).toFixed(1)).join(" ")}" fill="none" stroke="#0E4A52" stroke-width="2.5" stroke-linejoin="round"/>${keys.map(k=>`<circle cx="${X(idxOf(parseYmd(k))).toFixed(1)}" cy="${Y(S.weights[k]).toFixed(1)}" r="3" fill="#0E4A52"/>`).join("")}</svg>`}
+function vWeight(){const keys=Object.keys(S.weights).sort(),today=ymd(new Date());
+ let h=`<div class="card" style="margin-top:14px"><label class="fld"><span>Morning weight (lb)</span><input id="wIn" type="number" inputmode="decimal" step="0.1" min="80" max="300" placeholder="140.0" value="${S.weights[today]!=null?S.weights[today]:""}"></label><label class="fld"><span>Date</span><input id="wDate" type="date" value="${today}"></label><button class="pill wide" id="saveW">Save weight</button>${wMsg?`<p class="sm" style="margin-top:8px" role="status">${esc(wMsg)}</p>`:""}</div>`;wMsg="";
+ if(!keys.length)return h+'<div class="hollow">No weights yet. Weigh in every morning after the bathroom, before you eat or drink.</div>';
+ const last=S.weights[keys[keys.length-1]],first=S.weights[keys[0]],av=weekAvgs();
+ h+=`<div class="row2"><div class="card"><div class="lbl">Latest</div><div class="big">${f1(last)}</div><div class="sm">${esc(fmt(parseYmd(keys[keys.length-1])))}</div></div><div class="card"><div class="lbl">Since start</div><div class="big">${last-first>0?"+":""}${f1(last-first)}</div><div class="sm">${f1(last-GOAL)} lb to goal</div></div></div><h2>Trend</h2><div class="card">${chart(keys)}</div>`;
+ h+=`<h2>Weekly average</h2><div class="card">`+av.slice().reverse().map((a,i,arr)=>{const p=arr[i+1],d=p?a.avg-p.avg:null;return`<div class="wrow"><div class="a"><b>${a.w===0?"Before start":"Week "+a.w}</b><div class="sm">${a.n} weigh-in${a.n===1?"":"s"}</div></div>${d===null?"":`<span class="${d<=0?"down":"up"}">${d>0?"+":""}${f1(d)}</span>`}<span class="v">${f1(a.avg)}</span></div>`}).join("")+`<p class="sm" style="margin-top:8px">Goal: down about 1 lb a week. Judge by the weekly average.</p></div>`;
+ h+=`<h2>All weigh-ins</h2><div class="card">`+keys.slice().reverse().map(k=>`<div class="wrow"><div class="a">${esc(fmt(parseYmd(k)))}</div><span class="v">${f1(S.weights[k])}</span><button class="del" data-del="${k}" aria-label="Delete ${esc(fmt(parseYmd(k)))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join("")+"</div>";
+ return h}
+function vPlan(){return`<div class="card" style="margin-top:14px"><div class="lbl">The goal</div><div class="row2" style="margin-top:8px"><div><div class="big">${STARTW}</div><div class="sm">lb now</div></div><div><div class="big">${GOAL}</div><div class="sm">lb goal, about 1 lb a week</div></div></div><p class="sm" style="margin-top:10px">16 weeks, Dec 14 to Apr 4. Lifting 4 days keeps muscle while the fat comes off, so you'll look leaner than the scale says.</p></div>
+<h2>Phases</h2><div class="card">${PH.map(p=>`<div class="ph"><div class="dt">${p[1]}</div><div><b>${p[0]}</b><div class="sm">${p[2]}</div></div></div>`).join("")}</div>
+<h2>The week</h2><div class="card"><ul class="l"><li><b>Mon</b> Lower · <b>Tue</b> Upper · <b>Wed</b> Incline walk · <b>Thu</b> Lower · <b>Fri</b> Upper · <b>Sat</b> Cardio · <b>Sun</b> Off + meal prep</li><li>8,000 steps every day.</li></ul></div>
+<h2>Food</h2><div class="card"><ul class="l"><li><b>Lift days:</b> about 1,550 to 1,650 calories, 150 g+ protein.</li><li><b>Other days:</b> about 1,400 to 1,550.</li><li>No bananas, tomatoes, seafood, peas, mushrooms or peppers anywhere in the plan.</li><li>Dinner is prepped Sunday (6 containers). Saturday dinner is a flex meal.</li><li>Swap any breakfast for the other breakfast, any lunch for the other lunch.</li></ul></div>
+<h2>Lifting rules</h2><div class="card"><ul class="l"><li><b>Picking a weight:</b> leave the reps in the tank that the effort line says.</li><li><b>Going up:</b> hit the top reps on every set, go up the smallest step next time. Log your weights so you know what to beat.</li><li><b>Form first.</b> If the last rep looks different from the first, it's too heavy.</li><li><b>Missed a day?</b> Don't double up. Do the next one on the plan.</li></ul></div>
+<h2>Every Sunday</h2><div class="card"><ul class="l"><li>Check the weekly average on the Weight tab. Aim for down 0.5 to 1 lb.</li><li>Not moving 2 weeks in a row: add 2,000 steps a day before cutting food.</li><li>Dropping more than 2 lb a week for 2 weeks: add a snack.</li></ul></div>`}
+
+/* ---------- help ---------- */
+const HELP={today:["Today","Your whole day: the workout, steps, water and every meal. Tap the circle when you finish an exercise and type the weight for each set in the Set boxes. It saves as you type and shows what you used last time. Tap a meal for the recipe."],week:["Week","All 7 days at a glance with that day's workout and dinner. Tap a day to open it."],meals:["Meals","Every meal and snack for each day of the week with calories and the day's total."],food:["Recipes","Every recipe with ingredients, steps and numbers per serving."],shop:["Shop","Everything to buy for one week, plus Sunday prep. Dinner prep rotates through 4 recipes, so the list changes every week."],weight:["Weight","Log your weight every morning. See your trend toward 125, your weekly average and the change from last week."],plan:["Plan","The big picture: goal, phases, the week, food rules and what to check every Sunday."]};
+const FAQ=[["What weight do I use?","One where you could do 2 to 3 more reps than the plan asks in the first weeks. Week 1 should feel easy."],["I'm sore.","Normal the first 2 weeks. Keep walking and do the warm-up. Sharp or joint pain means skip that exercise."],["Can I swap meals?","Yes. Any breakfast for the other breakfast, any lunch for the other lunch, any dinner prep for another."],["Eating out?","Pick grilled protein, one carb, vegetables, and water. Count it as the meal it replaces."],["The scale went up.","One day means nothing. Water and salt move it. Go by the weekly average."],["Where does my data save?","On this phone, in this browser. Use the same phone and browser every time, and add the page to your home screen so it opens like an app."]];
+function openHelp(){const[t,x]=HELP[tab];$("pane").innerHTML=`<button class="close" id="cls">Close</button><h3>${t}</h3><p class="sm">${x}</p><h2>Common questions</h2>${FAQ.map(([q,a])=>`<div class="q"><b>${q}</b><p>${a}</p></div>`).join("")}`;$("sheet").classList.add("open")}
+function openRecipe(id){const r=R[id];$("pane").innerHTML=`<button class="close" id="cls">Close</button><div class="lbl">${esc(r.w)}</div><h3>${esc(r.n)}</h3><p class="sm">${esc(r.y)}</p><div class="tot" style="margin-top:10px"><div><b>${r.m[0]}</b><span>Cal</span></div><div><b>${r.m[1]}g</b><span>Protein</span></div><div><b>${r.m[2]}g</b><span>Carbs</span></div><div><b>${r.m[3]}g</b><span>Fat</span></div></div><h2>Ingredients</h2>${list(r.i)}<h2>Steps</h2><ol class="l">${r.s.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`;$("sheet").classList.add("open")}
+
+/* ---------- render + events ---------- */
+const TITLES={today:"Today",week:"Week",meals:"Meals",food:"Recipes",shop:"Shop",weight:"Weight",plan:"Plan"};
+const VIEWS={today:vToday,week:vWeek,meals:vMeals,food:vFood,shop:vShop,weight:vWeight,plan:vPlan};
+function render(){$("ttl").textContent=TITLES[tab];$("main").innerHTML=VIEWS[tab]();document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab))}
+document.addEventListener("click",e=>{
+ if(e.target.id==="sheet"){$("sheet").classList.remove("open");return}
+ const b=e.target.closest("button");if(!b)return;
+ if(b.id==="cls"){$("sheet").classList.remove("open");return}
+ if(b.id==="helpBtn"){openHelp();return}
+ if(b.dataset.t){tab=b.dataset.t;render();window.scrollTo(0,0);return}
+ if(b.id==="prev"&&cur>0){cur--;render();return}
+ if(b.id==="next"&&cur<DAYS-1){cur++;render();return}
+ if(b.id==="goToday"){cur=Math.min(Math.max(todayIdx(),0),DAYS-1);render();return}
+ if(b.id==="pw"&&cur>=7){cur-=7;render();return}
+ if(b.id==="nw"&&cur<DAYS-7){cur+=7;render();return}
+ if(b.id==="sp"&&shopWeek>1){shopWeek--;render();return}
+ if(b.id==="sn"&&shopWeek<WEEKS){shopWeek++;render();return}
+ if(b.dataset.i){cur=+b.dataset.i;tab="today";render();window.scrollTo(0,0);return}
+ if(b.dataset.r){openRecipe(b.dataset.r);return}
+ if(b.id==="saveW"){const v=parseFloat($("wIn").value),d=$("wDate").value;if(!d||!(v>=80&&v<=300)){wMsg="Enter a weight between 80 and 300 lb and pick a date.";render();return}S.weights[d]=Math.round(v*10)/10;save("weights");wMsg="Saved "+f1(S.weights[d])+" lb for "+fmt(parseYmd(d))+".";render();return}
+ if(b.dataset.del){delete S.weights[b.dataset.del];save("weights");render();return}
+ if(b.dataset.k){const d=b.dataset.d,k=b.dataset.k;S.done[d]=S.done[d]||{};S.done[d][k]=!S.done[d][k];save("done");b.classList.toggle("on",S.done[d][k]);return}
+});
+document.addEventListener("input",e=>{const t=e.target;if(!t.dataset||!t.dataset.lw)return;const d=t.dataset.d,n=t.dataset.lw,j=+t.dataset.set||0,v=t.value.trim();S.lifts[d]=S.lifts[d]||{};let a=S.lifts[d][n];a=Array.isArray(a)?a.slice():(a?[a]:[]);a[j]=v;for(let i=0;i<a.length;i++)if(a[i]==null)a[i]="";while(a.length&&!a[a.length-1])a.pop();if(a.length)S.lifts[d][n]=a;else{delete S.lifts[d][n];if(!Object.keys(S.lifts[d]).length)delete S.lifts[d]}save("lifts")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("sheet").classList.remove("open")});
+render();
+setTimeout(initSync,0);
+}
+</script>
+</body>
+</html>
